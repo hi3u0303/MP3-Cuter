@@ -475,9 +475,13 @@ class AudioEditActivity : AppCompatActivity() {
                 if (success) {
                     Toast.makeText(this@AudioEditActivity, "Audio saved successfully!", Toast.LENGTH_LONG).show()
 
+                    // Add to recent files
+                    RecentFilesManager.addRecentFile(this@AudioEditActivity, outputPath, originalFilePath)
+
                     // Return to main activity
                     val resultIntent = Intent().apply {
                         putExtra("saved_file_path", outputPath)
+                        putExtra("original_file_path", originalFilePath)
                     }
                     setResult(RESULT_OK, resultIntent)
                     finish()

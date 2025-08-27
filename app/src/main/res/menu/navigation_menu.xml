@@ -1,17 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:id="@+id/nav_share"
-        android:icon="@drawable/ic_share"
-        android:title="@string/share_us" />
-    
-    <item
-        android:id="@+id/nav_rate"
-        android:icon="@drawable/ic_rate"
-        android:title="@string/rate_us" />
-    
-    <item
-        android:id="@+id/nav_contact"
-        android:icon="@drawable/ic_contact"
-        android:title="@string/contact_us" />
+
+    <!-- Edited Files Section -->
+    <group android:id="@+id/group_edited_files" android:checkableBehavior="none">
+        <item
+            android:id="@+id/nav_edited_files"
+            android:icon="@drawable/ic_lights"
+            android:title="@string/file_edited" />
+    </group>
+
+    <!-- Separator -->
+    <item android:title="">
+        <menu>
+            <!-- App Actions Section -->
+            <group android:id="@+id/group_app_actions" android:checkableBehavior="none">
+                <item
+                    android:id="@+id/nav_share"
+                    android:icon="@drawable/ic_share"
+                    android:title="@string/share_us" />
+
+                <item
+                    android:id="@+id/nav_rate"
+                    android:icon="@drawable/ic_rate"
+                    android:title="@string/rate_us" />
+
+                <item
+                    android:id="@+id/nav_contact"
+                    android:icon="@drawable/ic_contact"
+                    android:title="@string/contact_us" />
+            </group>
+        </menu>
+    </item>
+
 </menu>

@@ -10,6 +10,11 @@
     <string name="share_us">Share Us</string>
     <string name="rate_us">Rate Us</string>
     <string name="contact_us">Contact Us</string>
+    <string name="file_edited">File edited</string>
+    <string name="clear_recent_files">Clear Recent Files</string>
+    <string name="no_recent_files">No recent files</string>
+    <string name="no_edited_files">No edited files</string>
+    <string name="edited_files_description">Files you edit will appear here</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
     <string name="edit">Edit</string>

@@ -37,6 +37,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     private val audioFilesList = mutableListOf<AudioFile>()
     private var isLoadingFiles = false
 
+
+
     companion object {
         private const val REQUEST_CODE_AUDIO_EDIT = 1001
     }
@@ -147,6 +149,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         }
     }
 
+
+
     private fun setupClickListeners() {
         btnImportAudio.setOnClickListener {
             if (!isLoadingFiles) {
@@ -169,6 +173,9 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     }
 
     private fun openAudioEditor(audioFile: AudioFile) {
+        // Track that this file is being edited (opened for editing)
+        RecentFilesManager.addRecentFile(this, audioFile.filePath)
+
         val intent = Intent(this, AudioEditActivity::class.java).apply {
             putExtra(AudioEditActivity.EXTRA_AUDIO_FILE, audioFile)
             putExtra(AudioEditActivity.EXTRA_AUDIO_FILE_PATH, audioFile.filePath)
@@ -419,6 +426,9 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.nav_edited_files -> {
+                openEditedFilesActivity()
+            }
             R.id.nav_share -> {
                 showSupportedFormatsDialog()
             }
@@ -471,9 +481,20 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         if (requestCode == REQUEST_CODE_AUDIO_EDIT && resultCode == RESULT_OK) {
             data?.getStringExtra("saved_file_path")?.let { savedPath ->
                 Toast.makeText(this, "Audio saved successfully!", Toast.LENGTH_SHORT).show()
+
+                // Add the saved file to recent files
+                val originalFilePath = data.getStringExtra("original_file_path")
+                RecentFilesManager.addRecentFile(this, savedPath, originalFilePath)
+
                 // Optionally refresh the audio files list to include the new file
                 refreshAudioFiles()
             }
         }
+    }
+
+    // Edited Files Methods
+    private fun openEditedFilesActivity() {
+        val intent = Intent(this, EditedFilesActivity::class.java)
+        startActivity(intent)
     }
 }
