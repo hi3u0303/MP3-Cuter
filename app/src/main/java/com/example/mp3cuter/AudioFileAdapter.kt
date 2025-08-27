@@ -57,4 +57,19 @@ class AudioFileAdapter(
         audioFiles = newAudioFiles
         notifyDataSetChanged()
     }
+
+    fun removeItem(position: Int) {
+        if (position >= 0 && position < audioFiles.size) {
+            (audioFiles as MutableList).removeAt(position)
+            notifyItemRemoved(position)
+        }
+    }
+
+    fun getItem(position: Int): AudioFile? {
+        return if (position >= 0 && position < audioFiles.size) {
+            audioFiles[position]
+        } else {
+            null
+        }
+    }
 }

@@ -4,7 +4,7 @@
     <string name="app_tagline">Cut and Edit Your Music</string>
     <string name="version_info">Version 1.0</string>
     <string name="menu">Menu</string>
-    <string name="import_audio">Import Audio</string>
+    <string name="import_audio">Refresh Audio Files</string>
     <string name="audio_file_icon">Audio File Icon</string>
     <string name="more_options">More Options</string>
     <string name="share_us">Share Us</string>
@@ -18,4 +18,12 @@
     <string name="share">Share</string>
     <string name="set_as_default_ringtone">Set as Default Ringtone</string>
     <string name="assign_to_contact">Assign to Contact</string>
+    <string name="delete_record">Delete Record</string>
+    <string name="delete_confirmation_message">Are you sure you want to delete this record</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="permission_required">Permission Required</string>
+    <string name="permission_denied">Permission Denied</string>
+    <string name="grant_permission">Grant Permission</string>
+    <string name="open_settings">Open Settings</string>
 </resources>

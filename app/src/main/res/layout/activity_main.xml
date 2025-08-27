@@ -43,14 +43,34 @@
 
     </LinearLayout>
 
-    <!-- Audio Files List -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewAudioFiles"
+    <!-- Audio Files List Container -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:paddingHorizontal="16dp"
-        android:clipToPadding="false" />
+        android:layout_weight="1">
+
+        <!-- Audio Files List -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerViewAudioFiles"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingHorizontal="16dp"
+            android:clipToPadding="false" />
+
+        <!-- Empty State Text -->
+        <TextView
+            android:id="@+id/tvEmptyState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="No audio files found.\nTap 'Refresh Audio Files' to scan your device for music and recordings."
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textAlignment="center"
+            android:gravity="center"
+            android:visibility="gone" />
+
+    </FrameLayout>
 
     <!-- Import Audio Button -->
     <com.google.android.material.button.MaterialButton

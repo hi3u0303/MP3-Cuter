@@ -12,4 +12,7 @@
     <color name="splash_background_color">#FF1976D2</color>
     <color name="splash_logo_color">#FFFFFFFF</color>
     <color name="splash_accent_color">#FFFF5722</color>
+
+    <!-- Error colors -->
+    <color name="error_color">#FFFF5722</color>
 </resources>

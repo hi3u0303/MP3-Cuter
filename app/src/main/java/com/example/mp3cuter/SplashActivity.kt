@@ -31,9 +31,11 @@ class SplashActivity : AppCompatActivity() {
         finish() // Close splash activity
         
         // Add transition animation
+        @Suppress("DEPRECATION")
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
-    
+
+    @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         // Disable back button on splash screen
         // Do nothing
