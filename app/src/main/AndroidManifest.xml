@@ -9,6 +9,7 @@
 
     <!-- Permissions for reading audio files -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
 
     <!-- Optional: For accessing files in specific directories -->
@@ -36,6 +37,16 @@
 
         <activity
             android:name=".MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MP3Cuter.Main" />
+
+        <activity
+            android:name=".MusicPlayerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MP3Cuter.Main" />
+
+        <activity
+            android:name=".AudioEditActivity"
             android:exported="false"
             android:theme="@style/Theme.MP3Cuter.Main" />
     </application>

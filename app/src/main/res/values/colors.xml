@@ -15,4 +15,18 @@
 
     <!-- Error colors -->
     <color name="error_color">#FFFF5722</color>
+
+    <!-- Music Player colors -->
+    <color name="yellow_accent">#FFFFD700</color>
+
+    <!-- Seekbar colors -->
+    <color name="seekbar_primary_start">#FF6366F1</color>
+    <color name="seekbar_primary_end">#FF8B5CF6</color>
+    <color name="seekbar_background">#FFE5E7EB</color>
+    <color name="seekbar_thumb_primary">#FF6366F1</color>
+    <color name="seekbar_thumb_secondary">#FF8B5CF6</color>
+    <color name="seekbar_thumb_pressed">#FF4F46E5</color>
+
+    <!-- Audio Edit colors -->
+    <color name="selection_overlay">#4DFFD700</color>
 </resources>

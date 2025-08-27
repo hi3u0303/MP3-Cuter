@@ -1,5 +1,6 @@
 package com.example.mp3cuter
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
@@ -21,7 +22,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.navigation.NavigationView
 import kotlinx.coroutines.launch
-import java.io.File
 
 class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelectedListener {
 
@@ -36,6 +36,10 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     private lateinit var permissionManager: PermissionManager
     private val audioFilesList = mutableListOf<AudioFile>()
     private var isLoadingFiles = false
+
+    companion object {
+        private const val REQUEST_CODE_AUDIO_EDIT = 1001
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -129,7 +133,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         audioFileAdapter = AudioFileAdapter(
             audioFiles = audioFilesList,
             onItemClick = { audioFile ->
-                showAudioFileDetails(audioFile)
+                val currentIndex = audioFilesList.indexOfFirst { it.id == audioFile.id }
+                openMusicPlayer(audioFile, currentIndex)
             },
             onMoreOptionsClick = { audioFile, anchorView ->
                 showAudioOptionsDialog(audioFile, anchorView)
@@ -148,6 +153,27 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 refreshAudioFiles()
             }
         }
+    }
+
+    private fun openMusicPlayer(audioFile: AudioFile, currentIndex: Int) {
+        val intent = Intent(this, MusicPlayerActivity::class.java).apply {
+            putExtra(MusicPlayerActivity.EXTRA_AUDIO_FILE_ID, audioFile.id)
+            putExtra(MusicPlayerActivity.EXTRA_AUDIO_FILE_NAME, audioFile.fileName)
+            putExtra(MusicPlayerActivity.EXTRA_AUDIO_FILE_ARTIST, audioFile.artist)
+            putExtra(MusicPlayerActivity.EXTRA_AUDIO_FILE_DURATION, audioFile.duration)
+            putExtra(MusicPlayerActivity.EXTRA_AUDIO_FILE_PATH, audioFile.filePath)
+            putParcelableArrayListExtra(MusicPlayerActivity.EXTRA_AUDIO_FILES_LIST, ArrayList(audioFilesList))
+            putExtra(MusicPlayerActivity.EXTRA_CURRENT_INDEX, currentIndex)
+        }
+        startActivity(intent)
+    }
+
+    private fun openAudioEditor(audioFile: AudioFile) {
+        val intent = Intent(this, AudioEditActivity::class.java).apply {
+            putExtra(AudioEditActivity.EXTRA_AUDIO_FILE, audioFile)
+            putExtra(AudioEditActivity.EXTRA_AUDIO_FILE_PATH, audioFile.filePath)
+        }
+        startActivityForResult(intent, REQUEST_CODE_AUDIO_EDIT)
     }
 
     private fun requestStoragePermissionAndLoadFiles() {
@@ -176,10 +202,17 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 if (scannedFiles.isEmpty()) {
                     Toast.makeText(this@MainActivity, "No audio files found on device", Toast.LENGTH_LONG).show()
                 } else {
-                    val formatStats = AudioFileScanner.getFileFormatStatistics(scannedFiles)
-                    val statsText = formatStats.entries.joinToString(", ") { "${it.value} ${it.key}" }
-                    val message = "Loaded ${scannedFiles.size} audio file${if (scannedFiles.size != 1) "s" else ""}" +
-                            if (formatStats.isNotEmpty()) " ($statsText)" else ""
+                    val musicFiles = scannedFiles.count { it.iconType != IconType.RECORD }
+                    val recordFiles = scannedFiles.count { it.iconType == IconType.RECORD }
+
+                    val message = when {
+                        musicFiles > 0 && recordFiles > 0 ->
+                            "Loaded ${scannedFiles.size} files: $musicFiles music, $recordFiles recordings"
+                        recordFiles > 0 ->
+                            "Loaded $recordFiles recording${if (recordFiles != 1) "s" else ""}"
+                        else ->
+                            "Loaded $musicFiles music file${if (musicFiles != 1) "s" else ""}"
+                    }
                     Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
                 }
 
@@ -245,6 +278,30 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 duration = "3:20",
                 filePath = "${musicDir.absolutePath}/blinding_lights.mp3",
                 iconType = IconType.LIGHTS
+            ),
+            AudioFile(
+                id = 5,
+                fileName = "Voice Recording 001",
+                artist = "Recording",
+                duration = "1:45",
+                filePath = "${musicDir.absolutePath}/voice_recording_001.m4a",
+                iconType = IconType.RECORD
+            ),
+            AudioFile(
+                id = 6,
+                fileName = "Meeting Record",
+                artist = "Recording",
+                duration = "15:30",
+                filePath = "${musicDir.absolutePath}/meeting_record.wav",
+                iconType = IconType.RECORD
+            ),
+            AudioFile(
+                id = 7,
+                fileName = "Audio Memo",
+                artist = "Recording",
+                duration = "0:45",
+                filePath = "${musicDir.absolutePath}/audio_memo.mp3",
+                iconType = IconType.RECORD
             )
         )
     }
@@ -259,7 +316,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     private fun handleAudioOption(option: AudioOptionsDialog.AudioOption, audioFile: AudioFile) {
         when (option) {
             AudioOptionsDialog.AudioOption.EDIT -> {
-                Toast.makeText(this, "Edit: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
+                openAudioEditor(audioFile)
             }
             AudioOptionsDialog.AudioOption.RENAME -> {
                 Toast.makeText(this, "Rename: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
@@ -394,60 +451,29 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         }
 
         val formatStats = AudioFileScanner.getFileFormatStatistics(audioFilesList)
-        val musicFiles = audioFilesList.filter { !isRecordingFile(it) }
-        val recordingFiles = audioFilesList.filter { isRecordingFile(it) }
-
         val message = if (formatStats.isNotEmpty()) {
-            "File Statistics:\n\n" +
-                    "Music Files: ${musicFiles.size}\n" +
-                    "Recording Files: ${recordingFiles.size}\n\n" +
-                    "By Format:\n" +
-                    formatStats.entries.joinToString("\n") { "${it.key}: ${it.value} file${if (it.value != 1) "s" else ""}" } +
+            "File Statistics:\n\n" + formatStats.entries.joinToString("\n") { "${it.key}: ${it.value} file${if (it.value != 1) "s" else ""}" } +
                     "\n\nTotal: ${audioFilesList.size} file${if (audioFilesList.size != 1) "s" else ""}"
         } else {
             "No file statistics available"
         }
 
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Audio File Statistics")
+            .setTitle("File Statistics")
             .setMessage(message)
             .setPositiveButton("OK", null)
             .show()
     }
 
-    private fun isRecordingFile(audioFile: AudioFile): Boolean {
-        val recordingKeywords = setOf("record", "voice", "memo", "call", "note", "meeting")
-        val recordingExtensions = setOf(".amr", ".3ga", ".awb", ".rec", ".voice", ".memo")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
 
-        return audioFile.artist.equals("Recording", ignoreCase = true) ||
-                recordingKeywords.any { audioFile.fileName.contains(it, ignoreCase = true) } ||
-                recordingExtensions.any { audioFile.filePath.endsWith(it, ignoreCase = true) }
-    }
-
-    private fun showAudioFileDetails(audioFile: AudioFile) {
-        val fileType = if (isRecordingFile(audioFile)) "Recording" else "Music"
-        val fileExtension = File(audioFile.filePath).extension.uppercase()
-        val fileSize = AudioFileManager.getFileSize(audioFile.filePath)
-        val fileSizeFormatted = AudioFileManager.formatFileSize(fileSize)
-
-        val message = """
-            File: ${audioFile.fileName}
-            Type: $fileType
-            Artist: ${audioFile.artist}
-            Duration: ${audioFile.duration}
-            Format: $fileExtension
-            Size: $fileSizeFormatted
-            Path: ${audioFile.filePath}
-        """.trimIndent()
-
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Audio File Details")
-            .setMessage(message)
-            .setPositiveButton("OK", null)
-            .setNegativeButton("Open Folder") { _, _ ->
-                // TODO: Implement open folder functionality
-                Toast.makeText(this, "Open folder feature coming soon", Toast.LENGTH_SHORT).show()
+        if (requestCode == REQUEST_CODE_AUDIO_EDIT && resultCode == RESULT_OK) {
+            data?.getStringExtra("saved_file_path")?.let { savedPath ->
+                Toast.makeText(this, "Audio saved successfully!", Toast.LENGTH_SHORT).show()
+                // Optionally refresh the audio files list to include the new file
+                refreshAudioFiles()
             }
-            .show()
+        }
     }
 }
