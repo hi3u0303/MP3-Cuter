@@ -12,4 +12,10 @@
     <string name="contact_us">Contact Us</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="edit">Edit</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+    <string name="share">Share</string>
+    <string name="set_as_default_ringtone">Set as Default Ringtone</string>
+    <string name="assign_to_contact">Assign to Contact</string>
 </resources>

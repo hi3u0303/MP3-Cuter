@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 class AudioFileAdapter(
     private var audioFiles: List<AudioFile>,
     private val onItemClick: (AudioFile) -> Unit,
-    private val onMoreOptionsClick: (AudioFile) -> Unit
+    private val onMoreOptionsClick: (AudioFile, View) -> Unit
 ) : RecyclerView.Adapter<AudioFileAdapter.AudioFileViewHolder>() {
 
     class AudioFileViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -46,8 +46,8 @@ class AudioFileAdapter(
             onItemClick(audioFile)
         }
         
-        holder.btnMoreOptions.setOnClickListener {
-            onMoreOptionsClick(audioFile)
+        holder.btnMoreOptions.setOnClickListener { view ->
+            onMoreOptionsClick(audioFile, view)
         }
     }
 

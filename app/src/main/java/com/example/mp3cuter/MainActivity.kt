@@ -2,6 +2,7 @@ package com.example.mp3cuter
 
 import android.os.Bundle
 import android.view.MenuItem
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.Toast
@@ -119,8 +120,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             onItemClick = { audioFile ->
                 Toast.makeText(this, "Clicked: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
             },
-            onMoreOptionsClick = { audioFile ->
-                Toast.makeText(this, "More options: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
+            onMoreOptionsClick = { audioFile, anchorView ->
+                showAudioOptionsDialog(audioFile, anchorView)
             }
         )
 
@@ -171,6 +172,36 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 iconType = IconType.LIGHTS
             )
         )
+    }
+
+    private fun showAudioOptionsDialog(audioFile: AudioFile, anchorView: View) {
+        val dialog = AudioOptionsDialog(this, audioFile, anchorView) { option, file ->
+            handleAudioOption(option, file)
+        }
+        dialog.show()
+    }
+
+    private fun handleAudioOption(option: AudioOptionsDialog.AudioOption, audioFile: AudioFile) {
+        when (option) {
+            AudioOptionsDialog.AudioOption.EDIT -> {
+                Toast.makeText(this, "Edit: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
+            }
+            AudioOptionsDialog.AudioOption.RENAME -> {
+                Toast.makeText(this, "Rename: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
+            }
+            AudioOptionsDialog.AudioOption.DELETE -> {
+                Toast.makeText(this, "Delete: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
+            }
+            AudioOptionsDialog.AudioOption.SHARE -> {
+                Toast.makeText(this, "Share: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
+            }
+            AudioOptionsDialog.AudioOption.SET_RINGTONE -> {
+                Toast.makeText(this, "Set as Ringtone: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
+            }
+            AudioOptionsDialog.AudioOption.ASSIGN_CONTACT -> {
+                Toast.makeText(this, "Assign to Contact: ${audioFile.fileName}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
