@@ -212,11 +212,22 @@
             android:src="@drawable/ic_skip_previous"
             app:tint="@color/white" />
 
+        <!-- Rewind 10s -->
+        <ImageButton
+            android:id="@+id/btnRewind10"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Rewind 10 seconds"
+            android:src="@drawable/ic_rewind_10"
+            app:tint="@color/white" />
+
         <!-- Play/Pause -->
         <androidx.cardview.widget.CardView
             android:layout_width="64dp"
             android:layout_height="64dp"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginHorizontal="8dp"
             app:cardCornerRadius="32dp"
             app:cardElevation="8dp"
             app:cardBackgroundColor="@color/yellow_accent">
@@ -229,8 +240,18 @@
                 android:contentDescription="Play/Pause"
                 android:src="@drawable/ic_play"
                 app:tint="@color/black" />
-
         </androidx.cardview.widget.CardView>
+
+        <!-- Forward 10s -->
+        <ImageButton
+            android:id="@+id/btnForward10"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Forward 10 seconds"
+            android:src="@drawable/ic_forward_10"
+            app:tint="@color/white" />
 
         <!-- Next -->
         <ImageButton
@@ -244,6 +265,7 @@
             app:tint="@color/white" />
 
     </LinearLayout>
+
 
     <!-- Save Button -->
     <com.google.android.material.button.MaterialButton

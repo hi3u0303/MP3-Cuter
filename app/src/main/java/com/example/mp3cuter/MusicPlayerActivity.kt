@@ -29,6 +29,8 @@ class MusicPlayerActivity : AppCompatActivity() {
     private lateinit var btnPlayPause: ImageButton
     private lateinit var btnPrevious: ImageButton
     private lateinit var btnNext: ImageButton
+    private lateinit var btnRewind10: ImageButton
+    private lateinit var btnForward10: ImageButton
     private lateinit var tvSongTitle: TextView
     private lateinit var tvArtistName: TextView
     private lateinit var tvCurrentTime: TextView
@@ -89,6 +91,8 @@ class MusicPlayerActivity : AppCompatActivity() {
         btnPlayPause = findViewById(R.id.btnPlayPause)
         btnPrevious = findViewById(R.id.btnPrevious)
         btnNext = findViewById(R.id.btnNext)
+        btnRewind10 = findViewById(R.id.btnRewind10)
+        btnForward10 = findViewById(R.id.btnForward10)
         tvSongTitle = findViewById(R.id.tvSongTitle)
         tvArtistName = findViewById(R.id.tvArtistName)
         tvCurrentTime = findViewById(R.id.tvCurrentTime)
@@ -182,6 +186,20 @@ class MusicPlayerActivity : AppCompatActivity() {
 
         btnNext.setOnClickListener {
             playNextTrack()
+        }
+
+        btnRewind10.setOnClickListener {
+            mediaPlayer?.let {
+                val newPos = (it.currentPosition - 10000).coerceAtLeast(0)
+                it.seekTo(newPos)
+            }
+        }
+
+        btnForward10.setOnClickListener {
+            mediaPlayer?.let {
+                val newPos = (it.currentPosition + 10000).coerceAtMost(it.duration)
+                it.seekTo(newPos)
+            }
         }
 
         btnMoreOptions.setOnClickListener {

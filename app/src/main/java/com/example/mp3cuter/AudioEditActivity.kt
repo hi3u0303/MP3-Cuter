@@ -39,6 +39,8 @@ class AudioEditActivity : AppCompatActivity() {
     private lateinit var btnPrevious: ImageButton
     private lateinit var btnNext: ImageButton
     private lateinit var btnSave: MaterialButton
+    private lateinit var btnRewind10: ImageButton
+    private lateinit var btnForward10: ImageButton
     private lateinit var tvFileName: TextView
     private lateinit var tvFileInfo: TextView
     private lateinit var tvCurrentTime: TextView
@@ -88,6 +90,8 @@ class AudioEditActivity : AppCompatActivity() {
         btnPrevious = findViewById(R.id.btnPrevious)
         btnNext = findViewById(R.id.btnNext)
         btnSave = findViewById(R.id.btnSave)
+        btnRewind10 = findViewById(R.id.btnRewind10)
+        btnForward10 = findViewById(R.id.btnForward10)
         tvFileName = findViewById(R.id.tvFileName)
         tvFileInfo = findViewById(R.id.tvFileInfo)
         tvCurrentTime = findViewById(R.id.tvCurrentTime)
@@ -198,6 +202,19 @@ class AudioEditActivity : AppCompatActivity() {
 
         tvEndTime.setOnClickListener {
             showTimeInputDialog(false)
+        }
+        btnRewind10.setOnClickListener {
+            mediaPlayer?.let {
+                val newPos = (it.currentPosition - 10000).coerceAtLeast(0)
+                it.seekTo(newPos)
+            }
+        }
+
+        btnForward10.setOnClickListener {
+            mediaPlayer?.let {
+                val newPos = (it.currentPosition + 10000).coerceAtMost(it.duration)
+                it.seekTo(newPos)
+            }
         }
     }
 

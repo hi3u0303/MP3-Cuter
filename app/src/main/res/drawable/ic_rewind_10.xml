@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Circular arrow hướng trái (mirror từ forward) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,4a8,8 0 1,1 -8,8h2a6,6 0 1,0 6,-6v2l-3,-3 3,-3v2z" />
+
+    <!-- Số 1 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9,10v6h1.3v-6H9z" />
+
+    <!-- Số 0 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12.5,10c-1.1,0-2,0.9-2,2v2c0,1.1,0.9,2,2,2s2-0.9,2-2v-2c0-1.1-0.9-2-2-2zm0,1.2c0.44,0,0.8,0.36,0.8,0.8v2c0,0.44-0.36,0.8-0.8,0.8s-0.8-0.36-0.8-0.8v-2c0-0.44,0.36-0.8,0.8-0.8z" />
+</vector>
