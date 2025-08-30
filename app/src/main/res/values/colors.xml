@@ -12,6 +12,12 @@
     <color name="splash_background_color">#FF1976D2</color>
     <color name="splash_logo_color">#FFFFFFFF</color>
     <color name="splash_accent_color">#FFFF5722</color>
+    
+    <!-- Modern splash colors -->
+    <color name="splash_gradient_start">#667eea</color>
+    <color name="splash_gradient_center">#764ba2</color>
+    <color name="splash_gradient_end">#f093fb</color>
+    <color name="splash_gold_accent">#FFD700</color>
 
     <!-- Error colors -->
     <color name="error_color">#FFFF5722</color>
@@ -29,4 +35,9 @@
 
     <!-- Audio Edit colors -->
     <color name="selection_overlay">#4DFFD700</color>
+    
+    <!-- Search colors -->
+    <color name="search_background">#F5F5F5</color>
+    <color name="search_border">#E0E0E0</color>
+    <color name="search_text">#333333</color>
 </resources>

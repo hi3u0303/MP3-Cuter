@@ -22,9 +22,25 @@ object AudioCutter {
         endTimeMs: Long
     ): Boolean = withContext(Dispatchers.IO) {
         try {
+            // Validate input parameters
+            if (startTimeMs < 0 || endTimeMs < 0) {
+                Log.e("AudioCutter", "Invalid time parameters: start=$startTimeMs, end=$endTimeMs")
+                return@withContext false
+            }
+
+            if (startTimeMs >= endTimeMs) {
+                Log.e("AudioCutter", "Start time must be less than end time: start=$startTimeMs, end=$endTimeMs")
+                return@withContext false
+            }
+
             val inputFile = File(inputPath)
             if (!inputFile.exists()) {
                 Log.e("AudioCutter", "Input file does not exist: $inputPath")
+                return@withContext false
+            }
+
+            if (inputFile.length() == 0L) {
+                Log.e("AudioCutter", "Input file is empty: $inputPath")
                 return@withContext false
             }
 
@@ -52,9 +68,19 @@ object AudioCutter {
             // In a real implementation, you would need proper MP3 frame parsing
             val inputFile = File(inputPath)
             val outputFile = File(outputPath)
-            
+
             // Ensure output directory exists
-            outputFile.parentFile?.mkdirs()
+            val parentDir = outputFile.parentFile
+            if (parentDir != null && !parentDir.exists()) {
+                val created = parentDir.mkdirs()
+                Log.d("AudioCutter", "Creating directory: ${parentDir.absolutePath}, Success: $created")
+            }
+
+            // Check if we can write to the output file
+            if (parentDir == null || !parentDir.exists()) {
+                Log.e("AudioCutter", "Cannot create output directory: ${parentDir?.absolutePath}")
+                return false
+            }
             
             val totalDurationMs = getDurationMs(inputPath)
             if (totalDurationMs <= 0) {

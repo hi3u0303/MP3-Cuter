@@ -107,44 +107,84 @@ class RenameDialog(
     }
     
     private fun validateInput(input: String): Boolean {
-        return when {
-            input.isBlank() -> {
-                textInputLayout.error = "Name cannot be empty"
-                btnSave.isEnabled = false
-                false
-            }
-            input.length > 50 -> {
-                textInputLayout.error = "Name too long (max 50 characters)"
-                btnSave.isEnabled = false
-                false
-            }
-            input.contains(Regex("[<>:\"/\\\\|?*]")) -> {
-                textInputLayout.error = "Invalid characters: < > : \" / \\ | ? *"
-                btnSave.isEnabled = false
-                false
-            }
-            input == audioFile.fileName.substringBeforeLast(".") -> {
-                textInputLayout.error = "Name unchanged"
-                btnSave.isEnabled = false
-                false
-            }
-            input.startsWith(".") -> {
-                textInputLayout.error = "Name cannot start with a dot"
-                btnSave.isEnabled = false
-                false
-            }
-            input.endsWith(" ") || input.endsWith(".") -> {
-                textInputLayout.error = "Name cannot end with space or dot"
-                btnSave.isEnabled = false
-                false
-            }
-            else -> {
-                textInputLayout.error = null
-                btnSave.isEnabled = true
-                true
-            }
+        val validationResult = validateFileName(input)
+
+        if (validationResult.isValid) {
+            textInputLayout.error = null
+            btnSave.isEnabled = true
+            return true
+        } else {
+            textInputLayout.error = validationResult.errorMessage
+            btnSave.isEnabled = false
+            return false
         }
     }
+
+    private fun validateFileName(fileName: String): ValidationResult {
+        // Check if empty
+        if (fileName.isBlank()) {
+            return ValidationResult(false, "File name cannot be empty")
+        }
+
+        // Check length (Android file system limit is 255, but we use 100 for practical reasons)
+        if (fileName.length > 100) {
+            return ValidationResult(false, "File name too long (max 100 characters)")
+        }
+
+        // Check for invalid characters (Windows + Android restrictions)
+        val invalidChars = arrayOf("\\", "/", ":", "*", "?", "\"", "<", ">", "|")
+        for (char in invalidChars) {
+            if (fileName.contains(char)) {
+                return ValidationResult(false, "Cannot contain: $char")
+            }
+        }
+
+        // Check for reserved names (Windows compatibility)
+        val reservedNames = arrayOf(
+            "CON", "PRN", "AUX", "NUL",
+            "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+        )
+        if (reservedNames.contains(fileName.uppercase())) {
+            return ValidationResult(false, "'$fileName' is a reserved name")
+        }
+
+        // Check for names starting/ending with problematic characters
+        if (fileName.startsWith(".")) {
+            return ValidationResult(false, "Cannot start with dot")
+        }
+
+        if (fileName.endsWith(" ") || fileName.endsWith(".")) {
+            return ValidationResult(false, "Cannot end with space or dot")
+        }
+
+        if (fileName.startsWith(" ")) {
+            return ValidationResult(false, "Cannot start with space")
+        }
+
+        // Check for control characters
+        if (fileName.any { it.code < 32 }) {
+            return ValidationResult(false, "Contains invalid characters")
+        }
+
+        // Check if name is unchanged
+        val currentName = audioFile.fileName.substringBeforeLast(".")
+        if (fileName == currentName) {
+            return ValidationResult(false, "Name unchanged")
+        }
+
+        // Check for only dots or spaces
+        if (fileName.all { it == '.' || it == ' ' }) {
+            return ValidationResult(false, "Invalid file name")
+        }
+
+        return ValidationResult(true, "")
+    }
+
+    private data class ValidationResult(
+        val isValid: Boolean,
+        val errorMessage: String
+    )
     
     private fun showKeyboard() {
         etFileName.requestFocus()

@@ -102,8 +102,8 @@ object AudioFileScanner {
     private suspend fun scanRecordingDirectories(context: Context): List<AudioFile> = withContext(Dispatchers.IO) {
         val audioFiles = mutableListOf<AudioFile>()
 
-        // Common recording directories
-        val recordingDirs = listOf(
+        // Common recording directories and edited files directory
+        val recordingDirs = mutableListOf(
             "/storage/emulated/0/Recordings",
             "/storage/emulated/0/Voice Recorder",
             "/storage/emulated/0/SoundRecorder",
@@ -112,6 +112,10 @@ object AudioFileScanner {
             "/storage/emulated/0/MIUI/sound_recorder/app_rec",
             "/storage/emulated/0/Sounds"
         )
+
+        // Add app-specific editmp3 directory
+        val editMp3Dir = EditMp3DirectoryManager.getEditMp3Directory(context)
+        recordingDirs.add(editMp3Dir.absolutePath)
 
         recordingDirs.forEach { dirPath ->
             try {
@@ -132,13 +136,17 @@ object AudioFileScanner {
             directory.listFiles()?.forEach { file ->
                 if (file.isFile && isSupportedAudioFormat("", file.absolutePath)) {
                     val fileName = file.nameWithoutExtension
+
+                    // Check if this is from editmp3 directory
+                    val isEditedFile = directory.absolutePath.contains("editmp3")
+
                     val audioFile = AudioFile(
                         id = System.currentTimeMillis() + file.hashCode(), // Generate unique ID
                         fileName = fileName,
-                        artist = "Recording",
+                        artist = if (isEditedFile) "Edited File" else "Recording",
                         duration = "0:00", // Will be updated if metadata is available
                         filePath = file.absolutePath,
-                        iconType = IconType.RECORD
+                        iconType = if (isEditedFile) IconType.LIGHTS else IconType.RECORD
                     )
                     audioFiles.add(audioFile)
                 } else if (file.isDirectory) {

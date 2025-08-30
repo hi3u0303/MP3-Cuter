@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.Settings
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +20,7 @@ class PermissionManager(private val activity: AppCompatActivity) {
     private var onWriteSettingsGranted: (() -> Unit)? = null
     private var onContactsGranted: (() -> Unit)? = null
     private var onStorageGranted: (() -> Unit)? = null
+    private var onManageStorageGranted: (() -> Unit)? = null
 
     // Activity result launcher for write settings permission
     private val writeSettingsLauncher = activity.registerForActivityResult(
@@ -52,6 +54,19 @@ class PermissionManager(private val activity: AppCompatActivity) {
             onStorageGranted?.invoke()
         } else {
             showPermissionDeniedDialog("Storage", "This permission is required to access audio files on your device.")
+        }
+    }
+
+    // Activity result launcher for manage external storage permission (Android 11+)
+    private val manageStoragePermissionLauncher = activity.registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (Environment.isExternalStorageManager()) {
+                onManageStorageGranted?.invoke()
+            } else {
+                showPermissionDeniedDialog("File Management", "This permission is required to create and save edited audio files.")
+            }
         }
     }
 
@@ -116,6 +131,21 @@ class PermissionManager(private val activity: AppCompatActivity) {
         }
     }
 
+    fun requestManageExternalStoragePermission(onGranted: () -> Unit) {
+        onManageStorageGranted = onGranted
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (Environment.isExternalStorageManager()) {
+                onGranted()
+            } else {
+                showManageStoragePermissionDialog()
+            }
+        } else {
+            // For Android 10 and below, just call onGranted
+            onGranted()
+        }
+    }
+
     private fun showWriteSettingsPermissionDialog() {
         AlertDialog.Builder(activity)
             .setTitle("Permission Required")
@@ -177,5 +207,23 @@ class PermissionManager(private val activity: AppCompatActivity) {
             data = Uri.parse("package:${activity.packageName}")
         }
         activity.startActivity(intent)
+    }
+
+    private fun showManageStoragePermissionDialog() {
+        AlertDialog.Builder(activity)
+            .setTitle("File Management Permission")
+            .setMessage("This app needs permission to manage files to save your edited audio files. Please grant 'All files access' permission in the next screen.")
+            .setPositiveButton("Grant Permission") { _, _ ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                        data = Uri.parse("package:${activity.packageName}")
+                    }
+                    manageStoragePermissionLauncher.launch(intent)
+                }
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                showPermissionDeniedDialog("File Management", "This permission is required to save edited audio files.")
+            }
+            .show()
     }
 }

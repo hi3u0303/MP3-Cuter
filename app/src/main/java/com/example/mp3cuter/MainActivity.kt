@@ -6,12 +6,14 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -32,10 +34,16 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     private lateinit var audioFileAdapter: AudioFileAdapter
     private lateinit var btnImportAudio: MaterialButton
     private lateinit var btnMenu: ImageButton
+    private lateinit var btnSearch: ImageButton
+    private lateinit var searchContainer: LinearLayout
+    private lateinit var searchView: SearchView
+    private lateinit var btnCloseSearch: ImageButton
     private lateinit var tvEmptyState: TextView
     private lateinit var permissionManager: PermissionManager
     private val audioFilesList = mutableListOf<AudioFile>()
+    private val filteredAudioFilesList = mutableListOf<AudioFile>()
     private var isLoadingFiles = false
+    private var isSearchMode = false
 
 
 
@@ -54,6 +62,9 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         setupRecyclerView()
         setupClickListeners()
         requestStoragePermissionAndLoadFiles()
+        
+        // Initialize filtered list
+        filteredAudioFilesList.addAll(audioFilesList)
     }
 
     private fun initViews() {
@@ -62,6 +73,10 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         recyclerViewAudioFiles = findViewById(R.id.recyclerViewAudioFiles)
         btnImportAudio = findViewById(R.id.btnImportAudio)
         btnMenu = findViewById(R.id.btnMenu)
+        btnSearch = findViewById(R.id.btnSearch)
+        searchContainer = findViewById(R.id.searchContainer)
+        searchView = findViewById(R.id.searchView)
+        btnCloseSearch = findViewById(R.id.btnCloseSearch)
         tvEmptyState = findViewById(R.id.tvEmptyState)
         permissionManager = PermissionManager(this)
     }
@@ -119,10 +134,12 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             }
         }
 
-        // Handle back button for drawer
+        // Handle back button for drawer and search
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                if (isSearchMode) {
+                    hideSearchBar()
+                } else if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     drawerLayout.closeDrawer(GravityCompat.START)
                 } else {
                     finish()
@@ -133,7 +150,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     private fun setupRecyclerView() {
         audioFileAdapter = AudioFileAdapter(
-            audioFiles = audioFilesList,
+            audioFiles = filteredAudioFilesList,
             onItemClick = { audioFile ->
                 val currentIndex = audioFilesList.indexOfFirst { it.id == audioFile.id }
                 openMusicPlayer(audioFile, currentIndex)
@@ -157,6 +174,25 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 refreshAudioFiles()
             }
         }
+        
+        btnSearch.setOnClickListener {
+            showSearchBar()
+        }
+        
+        btnCloseSearch.setOnClickListener {
+            hideSearchBar()
+        }
+        
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+            
+            override fun onQueryTextChange(newText: String?): Boolean {
+                filterAudioFiles(newText ?: "")
+                return true
+            }
+        })
     }
 
     private fun openMusicPlayer(audioFile: AudioFile, currentIndex: Int) {
@@ -185,7 +221,10 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     private fun requestStoragePermissionAndLoadFiles() {
         permissionManager.requestStoragePermission {
-            loadAudioFiles()
+            // After basic storage permission, request manage external storage for file creation
+            permissionManager.requestManageExternalStoragePermission {
+                loadAudioFiles()
+            }
         }
     }
 
@@ -202,6 +241,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
                 audioFilesList.clear()
                 audioFilesList.addAll(scannedFiles)
+                filteredAudioFilesList.clear()
+                filteredAudioFilesList.addAll(scannedFiles)
                 audioFileAdapter.notifyDataSetChanged()
 
                 updateEmptyState()
@@ -238,9 +279,46 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             loadAudioFiles()
         }
     }
+    
+    private fun showSearchBar() {
+        isSearchMode = true
+        searchContainer.visibility = View.VISIBLE
+        searchView.requestFocus()
+        btnSearch.visibility = View.GONE
+    }
+    
+    private fun hideSearchBar() {
+        isSearchMode = false
+        searchContainer.visibility = View.GONE
+        searchView.setQuery("", false)
+        btnSearch.visibility = View.VISIBLE
+        filterAudioFiles("")
+    }
+    
+    private fun filterAudioFiles(query: String) {
+        filteredAudioFilesList.clear()
+        
+        if (query.isEmpty()) {
+            filteredAudioFilesList.addAll(audioFilesList)
+        } else {
+            val filteredList = audioFilesList.filter { audioFile ->
+                audioFile.fileName.contains(query, ignoreCase = true) ||
+                audioFile.artist?.contains(query, ignoreCase = true) == true
+            }
+            filteredAudioFilesList.addAll(filteredList)
+        }
+        
+        audioFileAdapter.notifyDataSetChanged()
+        updateEmptyState()
+    }
 
     private fun updateEmptyState() {
-        if (audioFilesList.isEmpty()) {
+        if (filteredAudioFilesList.isEmpty()) {
+            if (isSearchMode) {
+                tvEmptyState.text = "No audio files found matching your search."
+            } else {
+                tvEmptyState.text = "No audio files found.\nTap 'Refresh Audio Files' to scan your device for music and recordings."
+            }
             tvEmptyState.visibility = View.VISIBLE
             recyclerViewAudioFiles.visibility = View.GONE
         } else {
@@ -354,11 +432,18 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         val updatedFile = FileRenameHelper.renameAudioFile(this, audioFile, newName)
 
         if (updatedFile != null) {
-            // Update the file in the list
+            // Update the file in both lists
             val position = audioFilesList.indexOfFirst { it.id == audioFile.id }
             if (position != -1) {
                 audioFilesList[position] = updatedFile
-                audioFileAdapter.notifyItemChanged(position)
+                
+                // Update filtered list if it contains this file
+                val filteredPosition = filteredAudioFilesList.indexOfFirst { it.id == audioFile.id }
+                if (filteredPosition != -1) {
+                    filteredAudioFilesList[filteredPosition] = updatedFile
+                }
+                
+                audioFileAdapter.notifyItemChanged(if (filteredPosition != -1) filteredPosition else position)
                 updateEmptyState()
 
                 Toast.makeText(this, "File renamed successfully", Toast.LENGTH_SHORT).show()
@@ -377,11 +462,20 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         val success = AudioFileManager.deleteAudioFile(this, audioFile)
 
         if (success) {
-            // Remove from list and update adapter
+            // Remove from both lists and update adapter
             val position = audioFilesList.indexOfFirst { it.id == audioFile.id }
             if (position != -1) {
                 audioFilesList.removeAt(position)
-                audioFileAdapter.notifyItemRemoved(position)
+                
+                // Remove from filtered list if it contains this file
+                val filteredPosition = filteredAudioFilesList.indexOfFirst { it.id == audioFile.id }
+                if (filteredPosition != -1) {
+                    filteredAudioFilesList.removeAt(filteredPosition)
+                    audioFileAdapter.notifyItemRemoved(filteredPosition)
+                } else {
+                    audioFileAdapter.notifyItemRemoved(position)
+                }
+                
                 updateEmptyState()
 
                 // Show success message

@@ -31,4 +31,7 @@
     <string name="permission_denied">Permission Denied</string>
     <string name="grant_permission">Grant Permission</string>
     <string name="open_settings">Open Settings</string>
+    <string name="search_audio_files">Search Audio Files</string>
+    <string name="search_hint">Search by file name...</string>
+    <string name="close_search">Close Search</string>
 </resources>

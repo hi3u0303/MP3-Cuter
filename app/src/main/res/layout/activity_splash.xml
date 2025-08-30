@@ -2,64 +2,119 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/splash_background_color">
+    android:background="@drawable/splash_gradient_background">
 
-    <!-- Logo container -->
+    <!-- Background decorative elements -->
+    <View
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="-100dp"
+        android:layout_marginEnd="-100dp"
+        android:background="@drawable/circle_background"
+        android:alpha="0.1" />
+
+    <View
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentStart="true"
+        android:layout_marginBottom="-75dp"
+        android:layout_marginStart="-75dp"
+        android:background="@drawable/circle_background"
+        android:alpha="0.1" />
+
+    <!-- Main content container -->
     <LinearLayout
+        android:id="@+id/main_content"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
         android:gravity="center"
         android:orientation="vertical">
 
-        <!-- App logo -->
+        <!-- App logo with animation -->
         <ImageView
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:layout_marginBottom="24dp"
-            android:src="@drawable/splash_logo"
+            android:id="@+id/logo"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:layout_marginBottom="32dp"
+            android:src="@drawable/splash_logo_modern"
             android:contentDescription="@string/app_logo" />
 
-        <!-- App name -->
+        <!-- App name with modern typography -->
         <TextView
+            android:id="@+id/app_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/app_name"
             android:textColor="@color/white"
-            android:textSize="28sp"
+            android:textSize="32sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:fontFamily="sans-serif-light"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.1" />
 
-        <!-- App tagline -->
+        <!-- App tagline with elegant styling -->
         <TextView
+            android:id="@+id/app_tagline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/app_tagline"
             android:textColor="@color/white"
             android:textSize="16sp"
-            android:alpha="0.8" />
+            android:fontFamily="sans-serif-light"
+            android:alpha="0.9"
+            android:letterSpacing="0.05" />
 
     </LinearLayout>
 
-    <!-- Loading indicator -->
-    <ProgressBar
+    <!-- Loading animation container -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="80dp"
-        android:indeterminateTint="@color/white" />
+        android:layout_marginBottom="120dp"
+        android:gravity="center"
+        android:orientation="vertical">
 
-    <!-- Version info -->
+        <!-- Custom loading animation -->
+        <ProgressBar
+            android:id="@+id/loading_animation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/white"
+            android:indeterminateTintMode="src_atop" />
+
+        <!-- Loading text -->
+        <TextView
+            android:id="@+id/loading_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Loading..."
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-light"
+            android:alpha="0.8" />
+
+    </LinearLayout>
+
+    <!-- Version info with modern styling -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="32dp"
         android:text="@string/version_info"
         android:textColor="@color/white"
         android:textSize="12sp"
-        android:alpha="0.6" />
+        android:fontFamily="sans-serif-light"
+        android:alpha="0.6"
+        android:letterSpacing="0.05" />
 
 </RelativeLayout>

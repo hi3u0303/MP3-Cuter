@@ -182,7 +182,9 @@ class AudioEditActivity : AppCompatActivity() {
         }
 
         btnSave.setOnClickListener {
-            showSaveDialog()
+            if (validateSelection() && checkPermissions()) {
+                showSaveDialog()
+            }
         }
 
         btnUndo.setOnClickListener {
@@ -414,6 +416,59 @@ class AudioEditActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun validateSelection(): Boolean {
+        // Check if start time is valid
+        if (startTime < 0) {
+            Toast.makeText(this, "Start time cannot be negative", Toast.LENGTH_SHORT).show()
+            return false
+        }
+
+        // Check if end time is valid
+        val maxDuration = totalDuration / 1000f
+        if (endTime > maxDuration) {
+            Toast.makeText(this, "End time cannot exceed audio duration", Toast.LENGTH_SHORT).show()
+            return false
+        }
+
+        // Check if start time is less than end time
+        if (startTime >= endTime) {
+            Toast.makeText(this, "Start time must be less than end time", Toast.LENGTH_SHORT).show()
+            return false
+        }
+
+        // Check if selection is at least 0.1 seconds
+        if (endTime - startTime < 0.1f) {
+            Toast.makeText(this, "Selection must be at least 0.1 seconds", Toast.LENGTH_SHORT).show()
+            return false
+        }
+
+        return true
+    }
+
+    private fun checkPermissions(): Boolean {
+        // Check if we can write to the editmp3 directory
+        val testDir = EditMp3DirectoryManager.getEditMp3Directory(this)
+        if (!testDir.exists()) {
+            val created = testDir.mkdirs()
+            if (!created) {
+                Toast.makeText(this, "Error: Cannot create output directory. Please check permissions.", Toast.LENGTH_LONG).show()
+                return false
+            }
+        }
+
+        // Test if we can write to the directory
+        try {
+            val testFile = File(testDir, "test_write_permission.tmp")
+            testFile.createNewFile()
+            testFile.delete()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Error: No write permission to output directory.", Toast.LENGTH_LONG).show()
+            return false
+        }
+
+        return true
+    }
+
     private fun showSaveDialog() {
         val fileName = audioFile?.fileName ?: File(originalFilePath).nameWithoutExtension
         val defaultName = "${fileName}_cut_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())}"
@@ -440,14 +495,52 @@ class AudioEditActivity : AppCompatActivity() {
     }
 
     private fun saveAudioFile(fileName: String) {
+        // Validate input file exists
         val inputPath = audioFile?.filePath ?: originalFilePath
-        val outputDir = File(getExternalFilesDir(null), "CutAudio")
-        if (!outputDir.exists()) {
-            outputDir.mkdirs()
+        if (!File(inputPath).exists()) {
+            Toast.makeText(this, "Error: Source audio file not found", Toast.LENGTH_SHORT).show()
+            return
         }
 
-        val outputPath = File(outputDir, "$fileName.mp3").absolutePath
+        // Validate file name
+        if (fileName.isBlank()) {
+            Toast.makeText(this, "Error: File name cannot be empty", Toast.LENGTH_SHORT).show()
+            return
+        }
 
+        // Use EditMp3DirectoryManager to handle directory creation and file path
+        val outputPath = EditMp3DirectoryManager.getEditedFilePath(this, "$fileName.mp3")
+
+        // Log the paths for debugging
+        android.util.Log.d("AudioEditActivity", "Input path: $inputPath")
+        android.util.Log.d("AudioEditActivity", "Output path: $outputPath")
+        android.util.Log.d("AudioEditActivity", "Start time: $startTime, End time: $endTime")
+
+        // Verify the output directory exists
+        val outputFile = File(outputPath)
+        val outputDir = outputFile.parentFile
+        if (outputDir == null || !outputDir.exists()) {
+            android.util.Log.e("AudioEditActivity", "Output directory does not exist: ${outputDir?.absolutePath}")
+            Toast.makeText(this, "Error: Cannot create output directory", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Check if output file already exists
+        if (outputFile.exists()) {
+            AlertDialog.Builder(this)
+                .setTitle("File Exists")
+                .setMessage("A file with this name already exists. Do you want to overwrite it?")
+                .setPositiveButton("Overwrite") { _, _ ->
+                    performSave(inputPath, outputPath)
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        } else {
+            performSave(inputPath, outputPath)
+        }
+    }
+
+    private fun performSave(inputPath: String, outputPath: String) {
         // Show progress dialog
         val progressDialog = AlertDialog.Builder(this)
             .setTitle("Saving Audio")
@@ -456,37 +549,57 @@ class AudioEditActivity : AppCompatActivity() {
             .create()
         progressDialog.show()
 
-        // Use AudioCutter to cut the audio
+        // Validate time selection one more time
         val startTimeMs = (startTime * 1000).toLong()
         val endTimeMs = (endTime * 1000).toLong()
 
+        if (startTimeMs >= endTimeMs) {
+            progressDialog.dismiss()
+            Toast.makeText(this, "Error: Invalid time selection", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         lifecycleScope.launch {
-            val success = AudioCutter.cutAudio(
-                this@AudioEditActivity,
-                inputPath,
-                outputPath,
-                startTimeMs,
-                endTimeMs
-            )
+            try {
+                val success = AudioCutter.cutAudio(
+                    this@AudioEditActivity,
+                    inputPath,
+                    outputPath,
+                    startTimeMs,
+                    endTimeMs
+                )
 
-            runOnUiThread {
-                progressDialog.dismiss()
+                runOnUiThread {
+                    progressDialog.dismiss()
 
-                if (success) {
-                    Toast.makeText(this@AudioEditActivity, "Audio saved successfully!", Toast.LENGTH_LONG).show()
+                    if (success) {
+                        // Verify the output file was actually created
+                        val outputFile = File(outputPath)
+                        if (outputFile.exists() && outputFile.length() > 0) {
+                            Toast.makeText(this@AudioEditActivity, "Audio saved successfully to editmp3 folder!", Toast.LENGTH_LONG).show()
 
-                    // Add to recent files
-                    RecentFilesManager.addRecentFile(this@AudioEditActivity, outputPath, originalFilePath)
+                            // Add to recent files with original file path to mark it as edited
+                            RecentFilesManager.addRecentFile(this@AudioEditActivity, outputPath, originalFilePath)
 
-                    // Return to main activity
-                    val resultIntent = Intent().apply {
-                        putExtra("saved_file_path", outputPath)
-                        putExtra("original_file_path", originalFilePath)
+                            // Return to main activity
+                            val resultIntent = Intent().apply {
+                                putExtra("saved_file_path", outputPath)
+                                putExtra("original_file_path", originalFilePath)
+                            }
+                            setResult(RESULT_OK, resultIntent)
+                            finish()
+                        } else {
+                            Toast.makeText(this@AudioEditActivity, "Error: Output file was not created properly", Toast.LENGTH_SHORT).show()
+                        }
+                    } else {
+                        Toast.makeText(this@AudioEditActivity, "Error saving audio file. Please check permissions and try again.", Toast.LENGTH_LONG).show()
                     }
-                    setResult(RESULT_OK, resultIntent)
-                    finish()
-                } else {
-                    Toast.makeText(this@AudioEditActivity, "Error saving audio file", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    progressDialog.dismiss()
+                    android.util.Log.e("AudioEditActivity", "Error during save operation", e)
+                    Toast.makeText(this@AudioEditActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }
